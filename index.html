@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تحدي القلعة السحرية  - الرابعة متوسط</title>
+    <style>
+        :root {
+            --castle-dark: #2B1055;
+            --castle-light: #591A75;
+            --gold-primary: #FFD700;
+            --gold-secondary: #FFA500;
+            --door-wood: #8B4513;
+            --success-green: #2EC4B6;
+            --danger-red: #E71D36;
+            --bg-gradient: linear-gradient(135deg, #1A0826 0%, #3A1C5C 100%);
+            --text-light: #F4F7F6;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            color: var(--text-light);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 900px;
+            background: rgba(43, 16, 85, 0.9);
+            border-radius: 25px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+            overflow: hidden;
+            position: relative;
+            border: 4px solid var(--gold-primary);
+            backdrop-filter: blur(10px);
+        }
+
+        .top-bar {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 15px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--gold-secondary);
+        }
+
+        .stat-item {
+            background: linear-gradient(45deg, var(--castle-light), var(--castle-dark));
+            padding: 8px 18px;
+            border-radius: 20px;
+            font-size: 1rem;
+            font-weight: bold;
+            border: 1px solid var(--gold-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .progress-container {
+            width: 100%;
+            background: rgba(255,255,255,0.1);
+            height: 12px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--gold-secondary), var(--gold-primary));
+            width: 0%;
+            transition: width 0.5s ease;
+            box-shadow: 0 0 10px var(--gold-primary);
+        }
+
+        .screen {
+            display: none;
+            padding: 35px 25px;
+            animation: slideUp 0.5s ease forwards;
+        }
+
+        .screen.active { display: block; }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .castle-intro { text-align: center; }
+.castle-logo {
+            font-size: 7rem;
+            margin-bottom: 10px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        h1 {
+            font-size: 2.6rem;
+            color: var(--gold-primary);
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.7);
+            margin-bottom: 15px;
+        }
+
+        .guide-character {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            background: rgba(255, 255, 255, 0.08);
+            border-right: 6px solid var(--gold-primary);
+            padding: 20px;
+            border-radius: 15px;
+            margin: 25px 0;
+        }
+
+        .guide-avatar { font-size: 3rem; }
+        .guide-bubble {
+            font-size: 1.05rem;
+            line-height: 1.6;
+            color: #E2D7F3;
+        }
+
+        .btn {
+            background: linear-gradient(180deg, var(--gold-primary) 0%, var(--gold-secondary) 100%);
+            color: #210435;
+            border: none;
+            padding: 14px 40px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+            box-shadow: 0 5px 20px rgba(255, 215, 0, 0.3);
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(255, 215, 0, 0.5);
+        }
+
+        .btn:disabled {
+            background: #555;
+            color: #aaa;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .castle-doors-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .castle-door {
+            background: #3d2352;
+            border: 3px solid #5d3b75;
+            border-radius: 15px;
+            padding: 20px 10px;
+            text-align: center;
+            opacity: 0.5;
+            cursor: not-allowed;
+            transition: all 0.4s ease;
+        }
+
+        .door-graphic {
+            width: 70px;
+            height: 90px;
+            background: var(--door-wood);
+            margin: 15px auto;
+            border-radius: 50px 50px 0 0;
+            border: 3px solid #5c2d0c;
+            position: relative;
+        }
+
+        .door-lock {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 1.5rem;
+        }
+
+        .castle-door.active-door {
+            opacity: 1;
+            cursor: pointer;
+            border-color: var(--gold-primary);
+            background: linear-gradient(135deg, #4c1c72 0%, #2b1055 100%);
+        }
+
+        .castle-door.completed {
+            opacity: 1;
+            cursor: pointer;
+            border-color: var(--success-green);
+            background: linear-gradient(135deg, #134e4a 0%, #0f172a 100%);
+        }
+
+        .math-box {
+            direction: ltr;
+            display: inline-block;
+            font-family: 'Courier New', Courier, monospace;
+            font-weight: bold;
+            font-size: 1.8rem;
+            color: var(--gold-primary);
+            background: rgba(0, 0, 0, 0.4);
+            padding: 15px 30px;
+            border-radius: 12px;
+            margin: 20px 0;
+            border: 2px solid var(--castle-light);
+        }
+
+        .options-layout {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .castle-opt-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid var(--castle-light);
+            color: var(--text-light);
+            padding: 18px;
+            border-radius: 15px;
+            font-size: 1.15rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .castle-opt-btn:hover:not(:disabled) {
+            border-color: var(--gold-primary);
+            background: rgba(255, 215, 0, 0.1);
+        }
+
+        .castle-opt-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+        .tf-layout {
+            display: flex;
+            gap: 25px;
+            justify-content: center;
+            margin-top: 25px;
+        }
+
+        .tf-castle-btn {
+            width: 150px;
+            padding: 16px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 15px;
+            border: 2px solid var(--castle-light);
+            cursor: pointer;
+            color: white;
+            transition: all 0.2s;
+        }
+
+        .tf-castle-btn.t-btn { background: rgba(46, 196, 182, 0.2); border-color: var(--success-green); }
+        .tf-castle-btn.t-btn:hover:not(:disabled) { background: var(--success-green); color: black; }
+        .tf-castle-btn.f-btn { background: rgba(231, 29, 54, 0.2); border-color: var(--danger-red); }
+        .tf-castle-btn.f-btn:hover:not(:disabled) { background: var(--danger-red); color: white; }
+        .tf-castle-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+        .input-box-layout { margin-top: 25px; }
+        .castle-input {
+            direction: ltr;
+            padding: 12px 20px;
+            font-size: 1.4rem;
+            background: rgba(0,0,0,0.5);
+            border: 2px solid var(--castle-light);
+            border-radius: 12px;
+            color: var(--gold-primary);
+            width: 220px;
+            text-align: center;
+            outline: none;
+        }
+
+        .wheel-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 25px 0;
+            position: relative;
+        }
+
+        .wheel-container {
+            position: relative;
+            width: 320px;
+            height: 320px;
+            border: 6px solid var(--gold-primary);
+            border-radius: 50%;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.7);
+            overflow: hidden;
+        }
+
+        #wheelCanvas {
+            width: 100%;
+            height: 100%;
+            transition: transform 4s cubic-bezier(0.15, 0.85, 0.35, 1);
+        }
+
+        .wheel-pointer {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 15px solid transparent;
+            border-right: 15px solid transparent;
+            border-top: 30px solid var(--danger-red);
+            z-index: 10;
+        }
+
+        /* الدائرة الصفراء الصغيرة المضافة في مركز العجلة بدقة */
+        .wheel-center-pin {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 24px;
+            height: 24px;
+            background: var(--gold-primary);
+            border-radius: 50%;
+            z-index: 20;
+            border: 2px solid #FFFFFF;
+            box-shadow: 0 0 8px rgba(0,0,0,0.5);
+            display: none; /* تظهر فقط في المرحلة الأخيرة */
+        }
+
+        .feedback-toast {
+            position: absolute;
+            top: 70px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-20px);
+            padding: 14px 35px;
+            border-radius: 30px;
+            color: white;
+            font-weight: bold;
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 100;
+        }
+        .feedback-toast {
+    position: absolute;
+    top: 70px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-20px);
+    padding: 14px 35px;
+    border-radius: 30px;
+    color: white;
+    font-weight: bold;
+    opacity: 0;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    z-index: 100;
+}
+
+.feedback-toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+/* الإيموجي الخارجي */
+.toast-avatar {
+    position: absolute;
+    left: -45px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 2.2rem;
+    text-shadow: 0 0 10px rgba(255,255,255,0.7);
+}
+
+.toast-avatar.success {
+    animation: wizardJump 1s ease;
+}
+
+.toast-avatar.error {
+    animation: wizardShake 0.8s ease;
+}
+
+@keyframes wizardJump {
+    0% {
+        transform: translateY(-50%) scale(1);
+    }
+    20% {
+        transform: translateY(-80%) scale(1.2);
+    }
+    40% {
+        transform: translateY(-120%) scale(1.35);
+    }
+    60% {
+        transform: translateY(-70%) scale(1.15);
+    }
+    80% {
+        transform: translateY(-95%) scale(1.25);
+    }
+    100% {
+        transform: translateY(-50%) scale(1);
+    }
+}
+
+@keyframes wizardShake {
+    0%,100% {
+        transform: translateY(-50%) translateX(0);
+    }
+    20% {
+        transform: translateY(-50%) translateX(-8px);
+    }
+    40% {
+        transform: translateY(-50%) translateX(8px);
+    }
+    60% {
+        transform: translateY(-50%) translateX(-8px);
+    }
+    80% {
+        transform: translateY(-50%) translateX(8px);
+    }
+}
+
+        .feedback-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+        .toast-success { background: linear-gradient(45deg, #2A9D8F, #2EC4B6); border: 1px solid #FFF; }
+        .toast-danger { background: linear-gradient(45deg, #E63946, #E71D36); border: 1px solid #FFF; }
+
+        .scroll-certificate {
+            background: #FFFDF6;
+            color: #2b1055;
+            padding: 35px;
+            border-radius: 15px;
+            border: 6px double var(--gold-secondary);
+            margin-top: 25px;
+        }
+
+        .hidden { display: none !important; }
+        .text-center { text-align: center; }
+        .mt-25 { margin-top: 25px; }
+
+        .top-bar-brand{
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 5px 10px;
+        }
+
+.brand-center-logo{
+            width: 90px;
+            height: auto;
+            object-fit: contain;
+            filter: drop-shadow(0 6px 12px rgba(0,0,0,0.45));
+        }
+
+        .brand-center-text{
+            color: #EADCF7;
+            font-weight: 700;
+            font-size: 0.95rem;
+            text-align: center;
+            padding: 0 10px;
+            line-height: 1.2;
+        }
+        .inline-feedback{
+    display:none;
+    margin:15px auto;
+    padding:12px 20px;
+    width:fit-content;
+    max-width:80%;
+    border-radius:15px;
+    font-size:1.2rem;
+    font-weight:bold;
+    text-align:center;
+    animation: popIn 0.4s ease;
+}
+
+.inline-success{
+    background:rgba(46,196,182,0.2);
+    border:2px solid var(--success-green);
+    color:#fff;
+}
+
+.inline-error{
+    background:rgba(231,29,54,0.2);
+    border:2px solid var(--danger-red);
+    color:#fff;
+}
+
+@keyframes popIn{
+    from{
+        opacity:0;
+        transform:scale(0.8);
+    }
+    to{
+        opacity:1;
+        transform:scale(1);
+    }
+}
+.inline-feedback{
+    display:none;
+    position:relative;
+    margin:20px auto;
+    padding:15px 25px;
+    width:fit-content;
+    max-width:80%;
+    border-radius:15px;
+    font-size:1.2rem;
+    font-weight:bold;
+    text-align:center;
+}
+
+.inline-success{
+    background:rgba(46,196,182,0.2);
+    border:2px solid var(--success-green);
+    color:#fff;
+}
+
+.inline-error{
+    background:rgba(231,29,54,0.2);
+    border:2px solid var(--danger-red);
+    color:#fff;
+}
+
+/* الساحر أو التنين خارج الإطار */
+.feedback-avatar{
+    position:absolute;
+    left:-65px;
+    top:50%;
+    font-size:3rem;
+    transform:translateY(-50%);
+    filter: drop-shadow(0 0 10px gold);
+}
+
+/* قفزة الساحر */
+.feedback-avatar.jump{
+    animation:wizardJump 1s ease;
+}
+
+/* اهتزاز التنين */
+.feedback-avatar.shake{
+    animation:dragonShake 0.8s ease;
+}
+.magic-sparkles{
+    position:absolute;
+    left:-70px;
+    top:50%;
+    pointer-events:none;
+    font-size:1.2rem;
+}
+
+.magic-sparkles span{
+    position:absolute;
+    animation:sparkle 1s ease-out forwards;
+}
+
+@keyframes sparkle{
+    0%{
+        opacity:0;
+        transform:translate(0,0) scale(0.5);
+    }
+
+    30%{
+        opacity:1;
+    }
+
+    100%{
+        opacity:0;
+        transform:translate(var(--x), var(--y)) scale(1.5);
+    }
+}
+
+@keyframes wizardJump{
+    0%{
+        transform:translateY(-50%) scale(1);
+    }
+    25%{
+        transform:translateY(-120%) scale(1.25);
+    }
+    50%{
+        transform:translateY(-170%) scale(1.4);
+    }
+    75%{
+        transform:translateY(-90%) scale(1.2);
+    }
+    100%{
+        transform:translateY(-50%) scale(1);
+    }
+}
+
+@keyframes dragonShake{
+    0%,100%{
+        transform:translateY(-50%) translateX(0);
+    }
+    20%{
+        transform:translateY(-50%) translateX(-12px);
+    }
+    40%{
+        transform:translateY(-50%) translateX(12px);
+    }
+    60%{
+        transform:translateY(-50%) translateX(-12px);
+    }
+    80%{
+        transform:translateY(-50%) translateX(12px);
+    }
+}
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        <div id="feedbackToast" class="feedback-toast"></div>
+
+        <div class="top-bar">
+            <div class="stat-item">✨ النقاط: <span id="scoreVal">0</span> نقطة</div>
+
+            <div class="top-bar-brand" aria-hidden="true">
+                <img src="onefd.png" alt="" class="brand-center-logo">
+                <div class="brand-center-text">الدّيوان الوطني للتعليم و التكوين عن بعد</div>
+            </div>
+
+            <div class="stat-item">🗝️ الباب الحالي: <span id="currentStageText">1</span>/5</div>
+        </div>
+
+        <div class="progress-container">
+            <div id="globalProgress" class="progress-bar"></div>
+        </div>
+
+        <div id="screenIntro" class="screen active">
+            <div class="castle-intro">
+                <div class="castle-logo">🏰</div>
+                <h1>تحدي القلعة السحرية</h1>
+                <p style="color: #CBB9DF; font-size: 1.15rem; max-width: 650px; margin: 0 auto 20px auto;">مرحباً بك! افتح غرف القلعة بداية من الغرفة الأولى وصولا إلى الغرفة الخامسة للحصول على الكنز!</p>
+                
+                <div class="guide-character">
+                    <div class="guide-avatar">🧙‍♂️</div>
+                    <div class="guide-bubble">في المرحلة الأخيرة، ستمنحك العجلة 4 محاولات ذكية لتغطية الحالات الأربعة بالكامل !</div>
+                </div>
+
+                <button class="btn" onclick="showScreen('screenMap')">لنبدأ المغامرة🚀</button>
+            </div>
+        </div>
+
+        <div id="screenMap" class="screen">
+            <h2 class="text-center" style="color: var(--gold-primary); font-size: 2rem;"> أبواب القلعة</h2>
+            <p class="text-center" style="color: #BFA9D7; margin-bottom: 10px;">انقر على الغرفة المفتوحة لمواجهة التحدي</p>
+            
+            <div class="castle-doors-grid" id="mapLevelsContainer"></div>
+            
+            <div class="text-center">
+                <button class="btn" style="background: linear-gradient(180deg, #666, #444); color: white; box-shadow: none;" onclick="showScreen('screenIntro')">العودة للرئيسية</button>
+            </div>
+        </div>
+
+        <div id="screenGameplay" class="screen">
+            <div class="guide-character" style="margin-bottom: 20px; padding: 12px 20px;">
+                <div class="guide-avatar">🔮</div>
+                <div class="guide-bubble" id="gameplayGuideText">تأمل العبارة الجبرية بدقة قبل كتابة الحل!</div>
+            </div>
+
+            <h3 id="stageTitle" style="color: var(--gold-primary); font-size: 1.5rem; margin-bottom: 10px;">اسم الغرفة</h3>
+            <p id="questionPrompt" style="font-size: 1.2rem; margin-bottom: 15px; color: #EADCF7;">السؤال</p>
+            <div id="inlineFeedback" class="inline-feedback"></div>
+            
+            <div id="workspaceWheel" class="wheel-wrapper hidden">
+                <div class="wheel-pointer"></div>
+                <div class="wheel-center-pin"></div>
+                <div class="wheel-container">
+                    <canvas id="wheelCanvas" width="320" height="320"></canvas>
+                </div>
+                <br>
+                <button id="spinWheelBtn" class="btn" onclick="spinMagicWheel()">أدِر العجلة الدوارة   🎡</button>
+            </div>
+
+            <div class="text-center">
+                <div id="mathExpressionContainer" class="math-box"></div>
+            </div>
+
+            <div id="workspaceMCQ" class="options-layout hidden"></div>
+            
+            <div id="workspaceTF" class="tf-layout hidden">
+                <button id="btnTFTrue" class="tf-castle-btn t-btn" onclick="submitTF(true)">صحيح</button>
+                <button id="btnTFFalse" class="tf-castle-btn f-btn" onclick="submitTF(false)">خطأ</button>
+            </div>
+
+            <div id="workspaceInput" class="text-center input-box-layout hidden">
+                <input type="text" id="blankAnswerInput" class="castle-input" placeholder="الإجابة الجبرية...">
+                <br><br>
+                <button id="btnSubmitBlank" class="btn" onclick="submitBlankAnswer()">تحطيم القفل 🗝️</button>
+            </div>
+
+            <div class="text-center mt-25" id="nextActionContainer" style="display:none;">
+                <button id="nextQBtnText" class="btn" onclick="loadNextQuestion()">اللغز التالي ⬅️</button>
+            </div>
+        </div>
+
+        <div id="screenResult" class="screen">
+            <div class="text-center">
+                <h2 id="resultHeading" style="font-size: 2.3rem; margin-bottom: 10px;">صندوق الكنز يفتح!</h2>
+                <p id="resultIntroText" style="font-size: 1.15rem; color: #D1C5E3; margin-bottom: 15px;"></p>
+                
+                <div id="treasureBoxIcon" style="font-size: 4rem; margin: 15px 0; display: none;"><img src="p.png" alt="صندوق الكنز" style="width: 300px;"></div>
+                
+                <div class="scroll-certificate" id="certificateWrapper">
+                    <h3 id="certificateHeading" style="color: #591A75; margin-bottom: 15px; display: none;">📜 جيّد</h3>
+                    <p id="certificateText" style="font-size: 1.25rem; margin-bottom: 20px; font-weight: bold; color: #3d1c5a; display: none;">نشهد أنك قد اجتزت العجلة الدوارة وكافة غرف القلعة بنجاح وعن جدارة.</p>
+                    
+                    <table style="width: 100%; text-align: right; font-size: 1.1rem; border-collapse: collapse;">
+                        <tr style="border-bottom: 1px solid #DDD;"><td style="padding: 10px; font-weight: bold;">النسبة المئوية المحققة:</td><td style="padding: 10px; font-weight: bold; color: #0A8476; text-align: left;" id="certPercent">0%</td></tr>
+                        <tr style="border-bottom: 1px solid #DDD;"><td style="padding: 10px; font-weight: bold;">الأقفال المحطمة بنجاح:</td><td style="padding: 10px; font-weight: bold; text-align: left;" id="certCorrect">0</td></tr>
+                        <tr><td style="padding: 10px; font-weight: bold;">المحاولات الخاطئة الإجمالية:</td><td style="padding: 10px; font-weight: bold; color: var(--danger-red); text-align: left;" id="certWrong">0</td></tr>
+                    </table>
+                </div>
+
+                <div class="mt-25">
+                    <button class="btn" onclick="restartGame()">إعادة المحاولة  🔄</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        /**********************************************************************
+         * بروتوكول SCORM 1.2 للمنصات الرقمية
+         **********************************************************************/
+        var scormAPI = null, scormConnected = false;
+        function findSCORMAPI(win) {
+            var attempts = 0;
+            while ((win.API == null) && (win.parent != null) && (win.parent != win)) {
+                attempts++; if (attempts > 10) return null; win = win.parent;
+            }
+            return win.API;
+        }
+        function initSCORM() {
+            scormAPI = findSCORMAPI(window);
+            if (!scormAPI && window.opener) scormAPI = findSCORMAPI(window.opener);
+            if (scormAPI && scormAPI.LMSInitialize("") === "true") {
+                scormConnected = true;
+                scormAPI.LMSSetValue("cmi.core.lesson_status", "incomplete");
+                scormAPI.LMSCommit("");
+            }
+        }
+        function reportScoreToLMS(scorePercent) {
+            if (scormConnected && scormAPI) {
+                scormAPI.LMSSetValue("cmi.core.score.raw", scorePercent.toString());
+                scormAPI.LMSSetValue("cmi.core.score.min", "0");
+                scormAPI.LMSSetValue("cmi.core.score.max", "100");
+                scormAPI.LMSSetValue("cmi.core.lesson_status", (scorePercent >= 70) ? "passed" : "failed");
+                scormAPI.LMSCommit("");
+            }
+        }
+
+        /**********************************************************************
+         * المؤثرات الصوتية البرمجية
+         **********************************************************************/
+        // تم تعطيل كل المؤثرات الصوتية بالكامل (لا يتم تشغيل أي صوت).
+        function playSound(type) {}
+
+
+        /**********************************************************************
+         * المحتوى التعليمي والأسئلة (المنهاج الوزاري - الرابعة متوسط)
+         **********************************************************************/
+        const GAME_STAGES = [
+            {
+                id: 1, name: "الباب الأول: النشر والتوزيع", symbol: "📜",
+                guideMsg: "خلف هذا الباب تتعلم كيف تحذف الأقواس عن طريق نشر عبارة جبرية!",
+                questions: [
+                    { type: "TF", prompt: "هل نشر العبارة التالية صحيح؟", expr: "3(2x + 4) = 6x + 12", answer: true },
+                    { type: "MCQ", prompt: "انشر وبسط العبارة الجبرية التالية:", expr: "2x(x - 3)", options: ["2x² - 6x", "2x² - 3", "2x - 6x", "x² - 6x"], answer: "2x² - 6x" },
+                    { type: "Blank", prompt: "أكمل الفراغ لتكون العبارة منشورة بشكل صحيح:", expr: "5x(x + 2) = 5x² + [ ? ]", answer: "10x" }
+                ]
+            },
+            {
+                id: 2, name: "الباب الثاني: تحليل العبارات", symbol: "🔑",
+                guideMsg: "التحليل هو البحث عن العوامل المشتركة المخفية وراء العبارات لتحويل المجموع إلى جذاء عاملين!",
+                questions: [
+                    { type: "MCQ", prompt: "حلل العبارة باستخراج العامل المشترك :", expr: "3x(x+2) - 5(x+2)", options: ["(x+2)(3x-5)", "(x+2)(3x+5)", "(x-2)(3x-5)", "(3x+2)(x-5)"], answer: "(x+2)(3x-5)" },
+                    { type: "TF", prompt: "هل تحليل فرق المربعين التالي صحيح", expr: "x² - 16 = (x - 4)(x + 4)", answer: true },
+                    { type: "Blank", prompt: "حاول ملأ الفراغ بالعبارة الصحيحة", expr: "(2x+4)(x-1) = 2( [?] )(x-1)", answer: "x+2" }
+                ]
+            },
+            {
+                id: 3, name: "الباب الثالث: المتطابقات الشهيرة", symbol: "🛡️",
+                guideMsg: "المتطابقات الشهيرة هي الركيزة الأساسية التي تمنحك سرعة فائقة في الحساب الجبري.",
+                questions: [
+                    { type: "Blank", prompt: "أنشر المتطابقة الشهيرة الأولى (مربع مجموع):", expr: "(x + 3)² = x² + [?] + 9", answer: "6x" },
+                    { type: "MCQ", prompt: "ما هو النشر السريع لفرق المربعين التالي؟", expr: "(2x - 5)(2x + 5)", options: ["4x² - 25", "4x² + 25", "2x² - 25", "4x² - 20x + 25"], answer: "4x² - 25" },
+                    { type: "TF", prompt: "هل النشر التالي للمتطابقة الشهيرة الثانية صحيح؟", expr: "(x - 2)² = x² - 4x + 4", answer: true }
+                ]
+            },
+            {
+                id: 4, name: "الباب الرابع: غرفة المعادلات", symbol: "⚖️",
+                guideMsg: "هدفك إيجاد قيمة المجهول x المجهولة لإعادة التوازن الكلي للمساواة.",
+                questions: [
+                    { type: "MCQ", prompt: "أوجد حل المعادلة من الدرجة الأولى التالية:", expr: "3x + 5 = 20", options: ["x = 5", "x = 15", "x = 25", "x = 4"], answer: "x = 5" },
+                    { type: "TF", prompt: "هل القيمة المعطاة تعتبر حلاً حقيقياً للمعادلة المقابلة؟", expr: "2(x + 3) = 10 معناه x = 2", answer: true },
+                    { type: "Blank", prompt: "أوجد قيمة x التي تحقق المساواة الكسرية:", expr: "\\(\\frac{x}{2}=6\\)", answer: "12" }
+                ]
+            },
+            {
+                id: 5, name: "الباب الخامس: عجلة الحظ الجبرية", symbol: "🎡",
+                guideMsg: "مرحباً بك في مرحلة الحسم! أدِر العجلة 4 مرات لتظهر لك الحالات الأربعة كاملة.",
+                questions: [
+                    { wheelSpunDone: false, activeQuestion: null },
+                    { wheelSpunDone: false, activeQuestion: null },
+                    { wheelSpunDone: false, activeQuestion: null },
+                    { wheelSpunDone: false, activeQuestion: null }
+                ]
+            }
+        ];
+
+        const WHEEL_CASES_BANK = {
+            "النشر والتوزيع": [
+                { type: "MCQ", prompt: "ما هو النشر الصحيح للعبارة الجبرية التالية؟", expr: "4x(x - 2)", options: ["4x² - 8x", "4x² - 2", "4x - 8", "4x² + 8x"], answer: "4x² - 8x" }
+            ],
+            "التحليل": [
+                { type: "MCQ", prompt: "حلل العبارة التالية باستخراج العامل المشترك الواضح:", expr: "5x(x - 1) + 2(x - 1)", options: ["(x - 1)(5x + 2)", "(x - 1)(5x - 2)", "(x + 1)(5x + 2)", "5x(x - 1)"], answer: "(x - 1)(5x + 2)" }
+            ],
+            "المتطابقات الشهيرة": [
+                { type: "Blank", prompt: "أنشر المتطابقة الشهيرة الثالثة (مربع فرق) وأوجد الحد المفقود:", expr: "(x - 5)² = x² - 10x + [?]", answer: "25" }
+            ],
+            "حل معادلة": [
+                { type: "Blank", prompt: "أوجد القيمة العددية لـ x التي تجعل المساواة معدومة:", expr: "5x - 10 = 0", answer: "2" }
+            ]
+        };
+
+        const wheelSectors = [
+            { name: "النشر والتوزيع", color: "#A349A4" },
+            { name: "التحليل", color: "#3F51B5" },
+            { name: "المتطابقات الشهيرة", color: "#FF9800" },
+            { name: "حل معادلة", color: "#009688" }
+        ];
+
+        let remainingWheelCases = [];
+        let currentStageIndex = 0, currentQuestionIndex = 0, totalScore = 0;
+        let totalCorrectAnswers = 0, totalWrongAnswers = 0, totalQuestionsProcessed = 0;
+        let stageUnlockedMax = 1;
+        const TOTAL_QUESTIONS_COUNT = 16;
+        let wheelRotationAngle = 0;
+        let isWheelSpinning = false;
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initSCORM();
+            renderMapLevels();
+            updateUIMetrics();
+        });
+
+        function updateUIMetrics() {
+            document.getElementById('scoreVal').innerText = totalScore;
+            document.getElementById('currentStageText').innerText = (currentStageIndex + 1);
+            let progressPercentage = Math.min(100, Math.round((totalQuestionsProcessed / TOTAL_QUESTIONS_COUNT) * 100));
+            document.getElementById('globalProgress').style.width = `${progressPercentage}%`;
+        }
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+            window.scrollTo(0, 0);
+            if (screenId === 'screenMap') renderMapLevels();
+        }
+
+        function renderMapLevels() {
+            const container = document.getElementById('mapLevelsContainer'); container.innerHTML = "";
+            GAME_STAGES.forEach((stage, idx) => {
+                let currentLvlNum = idx + 1;
+                let card = document.createElement('div'); card.className = "castle-door";
+                let isUnlocked = currentLvlNum <= stageUnlockedMax;
+                let isCompleted = currentLvlNum < stageUnlockedMax;
+
+                if (isCompleted) {
+                    card.classList.add('completed');
+                    card.innerHTML = `<h3>${stage.symbol} باب مفتوح</h3><div class="door-graphic"><div class="door-lock">🔓</div></div><small style="color:var(--success-green); font-weight:bold;">تم اجتيازه</small>`;
+                } else if (isUnlocked) {
+                    card.classList.add('active-door');
+                    card.innerHTML = `<h3>${stage.symbol} ${stage.name}</h3><div class="door-graphic"><div class="door-lock">🔑</div></div><small style="color:var(--gold-primary); font-weight:bold;">اضغط للدخول</small>`;
+                } else {
+                    card.innerHTML = `<h3>🔒 مغلق</h3><div class="door-graphic" style="background:#444; border-color:#222;"><div class="door-lock">🔒</div></div><small style="color:#aaa;">مغلق</small>`;
+                }
+
+                if (isUnlocked) card.onclick = () => { initiateStagePlay(idx); };
+                container.appendChild(card);
+            });
+        }
+
+        function initiateStagePlay(stageIdx) {
+            currentStageIndex = stageIdx; currentQuestionIndex = 0;
+            let stageData = GAME_STAGES[currentStageIndex];
+            document.getElementById('stageTitle').innerText = `${stageData.symbol} ${stageData.name}`;
+            document.getElementById('gameplayGuideText').innerText = stageData.guideMsg;
+            
+            if(stageData.id === 5) {
+                remainingWheelCases = ["النشر والتوزيع", "التحليل", "المتطابقات الشهيرة", "حل معادلة"];
+            }
+
+            showScreen('screenGameplay');
+            loadCurrentQuestionData();
+        }
+
+        function loadCurrentQuestionData() {
+            document.getElementById('workspaceMCQ').classList.add('hidden');
+            document.getElementById('workspaceTF').classList.add('hidden');
+            document.getElementById('workspaceInput').classList.add('hidden');
+            document.getElementById('workspaceWheel').classList.add('hidden');
+            document.getElementById('mathExpressionContainer').classList.add('hidden');
+            document.getElementById('nextActionContainer').style.display = 'none';
+
+            let stageData = GAME_STAGES[currentStageIndex];
+            if (currentQuestionIndex >= stageData.questions.length) {
+                handleStageCompletion(); return;
+            }
+
+            if (stageData.id === 5 && !stageData.questions[currentQuestionIndex].wheelSpunDone) {
+                document.getElementById('questionPrompt').innerText = `المحاولة رقم (${currentQuestionIndex + 1}/4): قم بتدوير العجلة لتظهر لك حالة جديدة غير مكررة!`;
+                document.getElementById('workspaceWheel').classList.remove('hidden');
+                document.getElementById('spinWheelBtn').disabled = false;
+                drawMagicWheelCanvas();
+                return;
+            }
+
+            let q = (stageData.id === 5) ? stageData.questions[currentQuestionIndex].activeQuestion : stageData.questions[currentQuestionIndex];
+            document.getElementById('questionPrompt').innerText = q.prompt;
+            
+            let exprContainer = document.getElementById('mathExpressionContainer');
+            if(q.expr) {
+    exprContainer.classList.remove('hidden');
+    exprContainer.innerHTML = q.expr;
+
+    if (window.MathJax) {
+        MathJax.typesetPromise([exprContainer]);
+    }
+}
+
+            if (q.type === 'MCQ') {
+                let area = document.getElementById('workspaceMCQ'); area.innerHTML = ""; area.classList.remove('hidden');
+                q.options.forEach(opt => {
+                    let btn = document.createElement('button'); btn.className = "castle-opt-btn"; btn.style.direction = "ltr"; btn.innerText = opt;
+                    btn.onclick = () => evalUserSelection(opt, q.answer); area.appendChild(btn);
+                });
+            } else if (q.type === 'TF') {
+                document.getElementById('workspaceTF').classList.remove('hidden');
+                document.getElementById('btnTFTrue').disabled = false;
+                document.getElementById('btnTFFalse').disabled = false;
+            } else if (q.type === 'Blank') {
+                document.getElementById('workspaceInput').classList.remove('hidden');
+                let inp = document.getElementById('blankAnswerInput'); inp.value = ""; inp.disabled = false;
+                document.getElementById('btnSubmitBlank').disabled = false; inp.focus();
+            }
+            updateUIMetrics();
+        }
+
+        function drawMagicWheelCanvas() {
+            const canvas = document.getElementById('wheelCanvas');
+            if (!canvas.getContext) return;
+            const ctx = canvas.getContext('2d');
+            const numSectors = wheelSectors.length;
+            const arcSize = (2 * Math.PI) / numSectors;
+
+            ctx.clearRect(0, 0, 320, 320);
+            ctx.save();
+            ctx.translate(160, 160);
+
+            for (let i = 0; i < numSectors; i++) {
+                ctx.beginPath();
+                ctx.fillStyle = wheelSectors[i].color;
+                ctx.moveTo(0, 0);
+                ctx.arc(0, 0, 150, i * arcSize, (i + 1) * arcSize);
+                ctx.fill();
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = '#FFFFFF';
+                ctx.stroke();
+
+                ctx.save();
+                ctx.fillStyle = "#FFFFFF";
+                ctx.font = "bold 13px sans-serif";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.rotate((i + 0.5) * arcSize);
+                ctx.fillText(wheelSectors[i].name, 85, 0);
+                ctx.restore();
+            }
+            ctx.restore();
+        }
+
+        function spinMagicWheel() {
+            if (isWheelSpinning) return;
+            isWheelSpinning = true;
+            document.getElementById('spinWheelBtn').disabled = true;
+
+            // تم تعطيل المؤقت المسؤول عن تشغيل صوت الـ spin أثناء الدوران تماماً
+
+            let randomIndex = Math.floor(Math.random() * remainingWheelCases.length);
+            let chosenCaseName = remainingWheelCases[randomIndex];
+            remainingWheelCases.splice(randomIndex, 1);
+
+            let targetSectorIndex = wheelSectors.findIndex(s => s.name === chosenCaseName);
+            let sectorArc = 360 / wheelSectors.length;
+            let targetAngle = (270 - (targetSectorIndex * sectorArc) - (sectorArc / 2) + 360) % 360;
+
+            let totalSpinDegrees = 1440 + targetAngle - (wheelRotationAngle % 360);
+            if (totalSpinDegrees < 1440) totalSpinDegrees += 360;
+            wheelRotationAngle += totalSpinDegrees;
+
+            const canvasEl = document.getElementById('wheelCanvas');
+            canvasEl.style.transform = `rotate(${wheelRotationAngle}deg)`;
+
+            setTimeout(() => {
+                isWheelSpinning = false;
+
+                let bank = WHEEL_CASES_BANK[chosenCaseName];
+                let randomBankItem = bank[Math.floor(Math.random() * bank.length)];
+                
+                let currentSlot = GAME_STAGES[currentStageIndex].questions[currentQuestionIndex];
+                currentSlot.wheelSpunDone = true;
+                currentSlot.activeQuestion = Object.assign({}, randomBankItem);
+                currentSlot.activeQuestion.prompt = `[حالة: ${chosenCaseName}] ` + currentSlot.activeQuestion.prompt;
+
+                triggerToastFeedback(true, `🎯 حالة جديدة: ${chosenCaseName}`);
+                
+                setTimeout(() => { loadCurrentQuestionData(); }, 1500);
+
+            }, 4000);
+        }
+
+      function triggerToastFeedback(isCorrect, message) {
+
+    let feedback = document.getElementById("inlineFeedback");
+
+    feedback.innerHTML = `
+    <span class="feedback-avatar ${isCorrect ? 'jump' : 'shake'}">
+        ${isCorrect ? '🧙‍♂️' : '🐉'}
+    </span>
+
+    ${isCorrect ? `
+    <div class="magic-sparkles">
+        <span style="--x:-25px;--y:-35px;">✨</span>
+        <span style="--x:25px;--y:-40px;">⭐</span>
+        <span style="--x:-35px;--y:15px;">✨</span>
+        <span style="--x:35px;--y:20px;">⭐</span>
+    </div>
+    ` : ''}
+
+    <span>${message}</span>
+`;
+
+    feedback.className =
+        "inline-feedback " +
+        (isCorrect ? "inline-success" : "inline-error");
+
+    feedback.style.display = "block";
+
+    playSound(isCorrect ? 'success' : 'error');
+
+    setTimeout(() => {
+        feedback.style.display = "none";
+    }, 2500);
+}        function evalUserSelection(userAns, correctAns) {
+            if (userAns === correctAns) {
+                disableCurrentWorkspaceControls();
+                totalQuestionsProcessed++;
+                totalScore += 20; 
+                totalCorrectAnswers++;
+                triggerToastFeedback(true, "إجابة صحيحة! تحطم القفل ✨");
+                
+                if(currentStageIndex === 4 && currentQuestionIndex === 3) {
+                    document.getElementById('nextQBtnText').innerText = "افتح صندوق الكنز النهائي 🎁🏆";
+                } else {
+                    document.getElementById('nextQBtnText').innerText = "اللغز التالي ⬅️";
+                }
+                document.getElementById('nextActionContainer').style.display = 'block';
+            } else {
+                totalWrongAnswers++;
+                triggerToastFeedback(false, "محاولة خاطئة! القلعة تمنحك فرصة التصحيح مجدداً 🛡️");
+                let inp = document.getElementById('blankAnswerInput');
+                if(inp && !inp.disabled) { inp.value = ""; inp.focus(); }
+            }
+            updateUIMetrics();
+        }
+
+        function submitTF(userBool) { 
+            let stageData = GAME_STAGES[currentStageIndex];
+            let q = (stageData.id === 5) ? stageData.questions[currentQuestionIndex].activeQuestion : stageData.questions[currentQuestionIndex];
+            evalUserSelection(userBool, q.answer); 
+        }
+        
+        function submitBlankAnswer() {
+            let userInp = document.getElementById('blankAnswerInput').value.trim(); if(!userInp) return;
+            let stageData = GAME_STAGES[currentStageIndex];
+            let q = (stageData.id === 5) ? stageData.questions[currentQuestionIndex].activeQuestion : stageData.questions[currentQuestionIndex];
+            evalUserSelection(userInp.replace(/\s+/g, ''), q.answer.replace(/\s+/g, ''));
+        }
+
+        function disableCurrentWorkspaceControls() {
+            document.querySelectorAll('.castle-opt-btn').forEach(b => b.disabled = true);
+            document.getElementById('btnTFTrue').disabled = true;
+            document.getElementById('btnTFFalse').disabled = true;
+            let inp = document.getElementById('blankAnswerInput'); if(inp) inp.disabled = true;
+            let btnB = document.getElementById('btnSubmitBlank'); if(btnB) btnB.disabled = true;
+        }
+
+        function loadNextQuestion() { currentQuestionIndex++; loadCurrentQuestionData(); }
+
+        function handleStageCompletion() {
+            let nextStageNum = currentStageIndex + 2;
+            if (nextStageNum > stageUnlockedMax && stageUnlockedMax < GAME_STAGES.length) { stageUnlockedMax = nextStageNum; }
+            if (currentStageIndex + 1 >= GAME_STAGES.length) { processEndGameMetrics(); } else { showScreen('screenMap'); }
+        }
+
+        function processEndGameMetrics() {
+            let finalPercent = 0;
+            if (totalCorrectAnswers > 0) {
+                finalPercent = Math.min(100, Math.round((totalCorrectAnswers / (TOTAL_QUESTIONS_COUNT + totalWrongAnswers)) * 100));
+            }
+
+            document.getElementById('certPercent').innerText = `${finalPercent}%`;
+            document.getElementById('certCorrect').innerText = totalCorrectAnswers;
+            document.getElementById('certWrong').innerText = totalWrongAnswers;
+
+            if (finalPercent >= 70) {
+                document.getElementById('resultHeading').innerText = "👑 تهانينا، فتح صندوق الكنز الأسطوري!";
+                document.getElementById('resultIntroText').innerText = `ممتاز!  ${finalPercent}%!`;
+                document.getElementById('treasureBoxIcon').style.display = 'block';
+                document.getElementById('certificateHeading').style.display = 'block';
+                document.getElementById('certificateText').style.display = 'block';
+            } else {
+                document.getElementById('resultHeading').innerText = "🗝️ رصيدك لا يكفي لفتح الصندوق";
+                document.getElementById('resultIntroText').innerText = `نسبة دقة إجاباتك هي ${finalPercent}%. تحتاج إلى 70% أو أكثر لفتح الكنز السحري بنجاح.`;
+                document.getElementById('treasureBoxIcon').style.display = 'none';
+                document.getElementById('certificateHeading').style.display = 'none';
+                document.getElementById('certificateText').style.display = 'none';
+            }
+            reportScoreToLMS(finalPercent); showScreen('screenResult');
+        }
+
+        function restartGame() {
+            currentStageIndex = 0; currentQuestionIndex = 0; totalScore = 0;
+            totalCorrectAnswers = 0; totalWrongAnswers = 0; totalQuestionsProcessed = 0; stageUnlockedMax = 1;
+            
+            GAME_STAGES[4].questions = [
+                { wheelSpunDone: false, activeQuestion: null },
+                { wheelSpunDone: false, activeQuestion: null },
+                { wheelSpunDone: false, activeQuestion: null },
+                { wheelSpunDone: false, activeQuestion: null }
+            ];
+            
+            document.getElementById('wheelCanvas').style.transform = `rotate(0deg)`;
+            wheelRotationAngle = 0;
+            updateUIMetrics(); showScreen('screenIntro');
+        }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</body>
+</html>
